@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="currency-wrap">
+    <div class="auth-eyebrow">// внешний API · ЦБ РФ</div>
+    <h1 class="page-title">Курс доллара</h1>
+    <div class="currency-card">
+        <div class="curr-label">1 доллар США =</div>
+        <div class="curr-value">{{ "%.2f"|format(rate) }} ₽</div>
+        <div class="curr-meta">По данным Центрального банка РФ</div>
+    </div>
+    <p class="mt-3">
+        Курс используется на страницах знаменитостей для отображения
+        состояния в рублях.
+    </p>
+</div>
+{% endblock %}

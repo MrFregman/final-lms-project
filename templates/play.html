@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="play-screen" data-mode="{{ mode }}">
+
+    <div class="game-hud">
+        <div class="hud-left">
+            <span class="hud-icon">{{ mode_info.icon }}</span>
+            <span class="hud-mode">{{ mode_info.name }}</span>
+        </div>
+        <div class="hud-center">
+            <span class="hud-question">Кликни на того, у кого {{ mode_info.icon }} больше</span>
+        </div>
+        <div class="hud-right">
+            <span class="hud-score-label">Счёт</span>
+            <span class="hud-score" id="score">{{ score }}</span>
+        </div>
+    </div>
+
+    <div class="versus-wrapper">
+        <!-- Первая карточка - значение известно. Кликабельна. -->
+        <div class="celeb-card celeb-card-first is-clickable" id="firstCard"
+             data-celeb-id="{{ first.id }}"
+             data-position="first"
+             role="button" tabindex="0"
+             aria-label="Выбрать {{ first.name }}">
+            <div class="celeb-card-inner" style="background-image: url('{{ url_for('static', filename='uploads/' + first.image) }}'),
+                                                                   url('{{ url_for('static', filename='img/default_celeb.svg') }}')">
+                <div class="celeb-overlay"></div>
+                <div class="pick-hint">
+                    <span class="pick-text">У НЕЁ БОЛЬШЕ</span>
+                </div>
+                <div class="celeb-info">
+                    <div class="celeb-eyebrow">{{ first.profession }}{% if first.country %} · {{ first.country }}{% endif %}</div>
+                    <h2 class="celeb-name">{{ first.name }}</h2>
+                    <div class="celeb-stat">
+                        <span class="stat-prefix">
+                            {% if mode == 'popularity' %}Подписчиков{% elif mode == 'wealth' %}Состояние{% else %}Вес{% endif %}
+                        </span>
+                        <span class="stat-value">{{ first.format_value(mode) }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VS-разделитель -->
+        <div class="vs-divider">
+            <div class="vs-circle">VS</div>
+        </div>
+
+        <!-- Вторая карточка - значение скрыто. Тоже кликабельна. -->
+        <div class="celeb-card celeb-card-second is-clickable" id="secondCard"
+             data-celeb-id="{{ second.id }}"
+             data-position="second"
+             role="button" tabindex="0"
+             aria-label="Выбрать {{ second.name }}">
+            <div class="celeb-card-inner" style="background-image: url('{{ url_for('static', filename='uploads/' + second.image) }}'),
+                                                                   url('{{ url_for('static', filename='img/default_celeb.svg') }}')">
+                <div class="celeb-overlay"></div>
+                <div class="pick-hint">
+                    <span class="pick-text">У НЕЁ БОЛЬШЕ</span>
+                </div>
+                <div class="celeb-info">
+                    <div class="celeb-eyebrow">{{ second.profession }}{% if second.country %} · {{ second.country }}{% endif %}</div>
+                    <h2 class="celeb-name">{{ second.name }}</h2>
+                    <div class="celeb-stat celeb-stat-unknown" id="secondStat">
+                        <span class="stat-prefix">
+                            {% if mode == 'popularity' %}Подписчиков{% elif mode == 'wealth' %}Состояние{% else %}Вес{% endif %}
+                        </span>
+                        <span class="stat-question">?</span>
+                        <div class="revealed-value" id="revealedValue"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Модалка конца игры -->
+<div class="modal fade" id="gameOverModal" tabindex="-1" data-bs-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content game-over-modal">
+            <div class="modal-body text-center">
+                <div class="go-eyebrow">// игра окончена</div>
+                <h2 class="go-title">Твой счёт</h2>
+                <div class="go-score" id="finalScore">0</div>
+                <p class="go-message" id="goMessage"></p>
+                <div class="go-actions">
+                    <a href="{{ url_for('play', mode=mode) }}" class="btn btn-primary btn-lg">Играть снова</a>
+                    <a href="{{ url_for('index') }}" class="btn btn-outline">На главную</a>
+                </div>
+                {% if not current_user.is_authenticated %}
+                <div class="go-hint mt-3">
+                    <a href="{{ url_for('register') }}">Зарегистрируйся</a>, чтобы попасть в таблицу лидеров
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/game.js') }}"></script>
+{% endblock %}

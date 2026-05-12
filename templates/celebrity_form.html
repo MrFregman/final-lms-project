@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="form-wrap">
+    <div class="form-card">
+        <div class="auth-eyebrow">// {{ 'редактирование' if editing else 'новая запись' }}</div>
+        <h1 class="auth-title">{{ 'Редактировать' if editing else 'Добавить знаменитость' }}</h1>
+        <p class="auth-sub">Все числовые значения нужно ввести как обычные числа (без пробелов).</p>
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {{ form.hidden_tag() }}
+
+            <div class="form-group">
+                {{ form.name.label(class="form-label") }}
+                {{ form.name(class="form-control") }}
+                {% for err in form.name.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+            </div>
+            <div class="row">
+                <div class="col-md-6 form-group">
+                    {{ form.profession.label(class="form-label") }}
+                    {{ form.profession(class="form-control") }}
+                </div>
+                <div class="col-md-6 form-group">
+                    {{ form.country.label(class="form-label") }}
+                    {{ form.country(class="form-control") }}
+                </div>
+            </div>
+            <div class="form-group">
+                {{ form.description.label(class="form-label") }}
+                {{ form.description(class="form-control", rows="3") }}
+            </div>
+            <div class="row">
+                <div class="col-md-4 form-group">
+                    {{ form.followers.label(class="form-label") }}
+                    {{ form.followers(class="form-control") }}
+                    <div class="form-hint">Например: 650000000</div>
+                </div>
+                <div class="col-md-4 form-group">
+                    {{ form.net_worth.label(class="form-label") }}
+                    {{ form.net_worth(class="form-control") }}
+                    <div class="form-hint">Например: 240000 (то есть 240 млрд $)</div>
+                </div>
+                <div class="col-md-4 form-group">
+                    {{ form.weight.label(class="form-label") }}
+                    {{ form.weight(class="form-control") }}
+                    <div class="form-hint">В килограммах</div>
+                </div>
+            </div>
+            <div class="form-group">
+                {{ form.image.label(class="form-label") }}
+                {{ form.image(class="form-control") }}
+                <div class="form-hint">Фото знаменитости</div>
+            </div>
+            {{ form.submit(class="btn btn-primary btn-lg") }}
+        </form>
+    </div>
+</div>
+{% endblock %}

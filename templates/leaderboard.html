@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <span class="section-num">//</span>
+    <h1 class="page-title">Лидеры</h1>
+</div>
+
+<div class="mode-tabs">
+    {% for key, info in modes.items() %}
+    <a href="{{ url_for('leaderboard', mode=key) }}"
+       class="mode-tab {% if key == mode %}is-active{% endif %}">
+       <span>{{ info.icon }}</span> {{ info.name }}
+    </a>
+    {% endfor %}
+</div>
+
+<div class="leaderboard-card">
+    <div class="lb-head">
+        <span class="lb-rank">№</span>
+        <span class="lb-player">Игрок</span>
+        <span class="lb-score">Счёт</span>
+        <span class="lb-date">Дата</span>
+    </div>
+    {% for s in scores %}
+    <div class="lb-row {% if loop.index == 1 %}lb-first{% endif %}">
+        <span class="lb-rank">{{ loop.index }}</span>
+        <span class="lb-player">
+            <img src="{{ url_for('static', filename='uploads/' + s.user.avatar) }}"
+                 onerror="this.src='{{ url_for('static', filename='img/default_avatar.svg') }}'"
+                 class="lb-avatar">
+            {{ s.user.name }}
+        </span>
+        <span class="lb-score">{{ s.points }}</span>
+        <span class="lb-date">{{ s.played_at.strftime('%d.%m.%Y') }}</span>
+    </div>
+    {% else %}
+    <p class="empty-state">Пока никто не играл в этом режиме. Будь первым!</p>
+    {% endfor %}
+</div>
+{% endblock %}

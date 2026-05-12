@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="page-head">
+    <span class="section-num">//</span>
+    <h1 class="page-title">Админ-панель</h1>
+</div>
+
+<!-- Статистика -->
+<div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Статистика</h2>
+</div>
+<div class="row g-3">
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-card-label">Знаменитостей</div>
+            <div class="stat-card-value">{{ stats.total }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-card-label">С фото</div>
+            <div class="stat-card-value">{{ stats.with_photos }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-card-label">На модерации</div>
+            <div class="stat-card-value">{{ stats.pending }}</div>
+        </div>
+    </div>
+    <div class="col-md-3 col-6">
+        <div class="stat-card">
+            <div class="stat-card-label">Игроков</div>
+            <div class="stat-card-value">{{ stats.users }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Подтянуть фотки -->
+<div class="section-header">
+    <span class="section-num">02</span>
+    <h2 class="section-title">Фотографии</h2>
+</div>
+<div class="admin-action-card">
+    <div class="row align-items-center g-3">
+        <div class="col-md-7">
+            <h3 class="aac-title">Подтянуть фото с Wikipedia</h3>
+            <p class="aac-desc">
+                Скачивает свежие фото для всех знаменитостей из открытого API Wikipedia
+                (лицензия Creative Commons). Скачаются только недостающие фото;
+                чтобы перекачать все — отметь галочку.
+            </p>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="forceCheck">
+                <label class="form-check-label" for="forceCheck">
+                    Перекачать все фото заново
+                </label>
+            </div>
+        </div>
+        <div class="col-md-5 text-md-end">
+            <button class="btn btn-accent btn-lg" id="fetchPhotosBtn">
+                ⬇ Подтянуть фото
+            </button>
+        </div>
+    </div>
+
+    <!-- Зона результата (заполняется через JS) -->
+    <div id="fetchPhotosStatus" class="fetch-status" style="display:none">
+        <div class="fetch-spinner">
+            <div class="spinner-circle"></div>
+            <span>Качаю фотки с Wikipedia... Это может занять минуту.</span>
+        </div>
+    </div>
+    <div id="fetchPhotosReport" class="fetch-report" style="display:none">
+        <div class="fr-summary">
+            <span class="fr-stat fr-success">
+                ✅ Скачано: <strong id="frDownloaded">0</strong>
+            </span>
+            <span class="fr-stat">
+                Уже было: <strong id="frHad">0</strong>
+            </span>
+            <span class="fr-stat fr-danger">
+                Ошибок: <strong id="frFailed">0</strong>
+            </span>
+        </div>
+        <details class="fr-details">
+            <summary>Подробный лог</summary>
+            <div class="fr-log" id="frLog"></div>
+        </details>
+        <p class="fr-hint">
+            Перезагрузи страницу со знаменитостями, чтобы увидеть новые фото.
+        </p>
+    </div>
+</div>
+
+<!-- Модерация -->
+<div class="section-header">
+    <span class="section-num">03</span>
+    <h2 class="section-title">На модерации ({{ pending_celebs|length }})</h2>
+</div>
+{% if pending_celebs %}
+<div class="moderation-list">
+    {% for celeb in pending_celebs %}
+    <div class="mod-row">
+        <div class="mod-image" style="background-image: url('{{ url_for('static', filename='uploads/' + celeb.image) }}'),
+                                                       url('{{ url_for('static', filename='img/default_celeb.svg') }}')"></div>
+        <div class="mod-info">
+            <strong>{{ celeb.name }}</strong>
+            <span class="mod-meta">{{ celeb.profession or '—' }} · {{ celeb.country or '—' }}</span>
+            <span class="mod-meta">
+                {{ celeb.format_value('popularity').replace(' подписчиков', '') }} ·
+                {{ celeb.format_value('wealth') }} ·
+                {{ celeb.format_value('weight') }}
+            </span>
+        </div>
+        <div class="mod-actions">
+            <a href="{{ url_for('celebrity_detail', celeb_id=celeb.id) }}"
+               class="btn btn-outline btn-sm">Открыть</a>
+            <form method="post" action="{{ url_for('admin_approve', celeb_id=celeb.id) }}" style="display:inline">
+                <button type="submit" class="btn btn-primary btn-sm">Одобрить</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<p class="empty-state">Очередь модерации пуста. Все знаменитости одобрены 👍</p>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+    'use strict';
+
+    const btn = document.getElementById('fetchPhotosBtn');
+    const statusEl = document.getElementById('fetchPhotosStatus');
+    const reportEl = document.getElementById('fetchPhotosReport');
+    const forceCheck = document.getElementById('forceCheck');
+
+    btn.addEventListener('click', async () => {
+        btn.disabled = true;
+        statusEl.style.display = 'block';
+        reportEl.style.display = 'none';
+
+        try {
+            const response = await fetch('/admin/fetch_photos', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({force: forceCheck.checked}),
+            });
+            const data = await response.json();
+
+            statusEl.style.display = 'none';
+
+            if (data.error) {
+                alert('Ошибка: ' + data.error);
+                btn.disabled = false;
+                return;
+            }
+
+            // Отображаем итог
+            document.getElementById('frDownloaded').textContent = data.downloaded;
+            document.getElementById('frHad').textContent = data.already_had;
+            document.getElementById('frFailed').textContent = data.failed;
+
+            // Лог
+            const logHtml = data.log.map(entry => {
+                const cls = entry.status === 'downloaded' ? 'log-ok'
+                          : entry.status === 'ok' ? 'log-mute'
+                          : entry.status === 'fail' ? 'log-err'
+                          : 'log-skip';
+                const icon = entry.status === 'downloaded' ? '✅'
+                           : entry.status === 'ok' ? '✓'
+                           : entry.status === 'fail' ? '❌'
+                           : '⏭';
+                return `<div class="log-line ${cls}">${icon} <strong>${entry.name}</strong> — ${entry.msg}</div>`;
+            }).join('');
+            document.getElementById('frLog').innerHTML = logHtml;
+
+            reportEl.style.display = 'block';
+        } catch (err) {
+            statusEl.style.display = 'none';
+            alert('Не удалось подключиться к серверу: ' + err.message);
+        } finally {
+            btn.disabled = false;
+        }
+    });
+})();
+</script>
+{% endblock %}

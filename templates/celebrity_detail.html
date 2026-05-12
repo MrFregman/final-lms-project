@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="celeb-detail">
+    <div class="row g-4">
+        <div class="col-md-5">
+            <div class="detail-image" style="background-image: url('{{ url_for('static', filename='uploads/' + celeb.image) }}'),
+                                                                 url('{{ url_for('static', filename='img/default_celeb.svg') }}')"></div>
+        </div>
+        <div class="col-md-7">
+            <div class="detail-eyebrow">{{ celeb.profession or '—' }}{% if celeb.country %} · {{ celeb.country }}{% endif %}</div>
+            <h1 class="detail-name">{{ celeb.name }}</h1>
+            {% if celeb.description %}
+                <p class="detail-desc">{{ celeb.description }}</p>
+            {% endif %}
+
+            <div class="detail-stats">
+                <div class="big-stat big-stat-pop">
+                    <div class="big-stat-label">Подписчики</div>
+                    <div class="big-stat-value">{{ celeb.format_value('popularity').replace(' подписчиков', '') }}</div>
+                </div>
+                <div class="big-stat big-stat-wealth">
+                    <div class="big-stat-label">Состояние</div>
+                    <div class="big-stat-value">{{ celeb.format_value('wealth') }}</div>
+                    <div class="big-stat-extra">{{ wealth_in_rub }}</div>
+                </div>
+                <div class="big-stat big-stat-weight">
+                    <div class="big-stat-label">Вес</div>
+                    <div class="big-stat-value">{{ celeb.format_value('weight') }}</div>
+                </div>
+            </div>
+
+            {% if current_user.is_authenticated and (current_user.is_admin or current_user.id == celeb.added_by) %}
+            <div class="detail-actions mt-3">
+                <a href="{{ url_for('edit_celebrity', celeb_id=celeb.id) }}" class="btn btn-outline">Редактировать</a>
+                {% if current_user.is_admin %}
+                <form method="post" action="{{ url_for('delete_celebrity', celeb_id=celeb.id) }}"
+                      onsubmit="return confirm('Точно удалить?')" style="display:inline">
+                    <button type="submit" class="btn btn-danger">Удалить</button>
+                </form>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <section class="comments-section">
+        <div class="section-header">
+            <span class="section-num">//</span>
+            <h2 class="section-title">Комментарии ({{ comments|length }})</h2>
+        </div>
+
+        {% if current_user.is_authenticated %}
+        <form method="post" class="comment-form">
+            {{ form.hidden_tag() }}
+            <div class="form-group">
+                {{ form.text(class="form-control", rows="3", placeholder="Что думаешь?") }}
+                {% for err in form.text.errors %}<div class="form-error">{{ err }}</div>{% endfor %}
+            </div>
+            {{ form.submit(class="btn btn-primary") }}
+        </form>
+        {% else %}
+        <p class="login-hint"><a href="{{ url_for('login') }}">Войди</a>, чтобы оставить комментарий.</p>
+        {% endif %}
+
+        <div class="comments-list">
+            {% for c in comments %}
+            <div class="comment">
+                <div class="comment-head">
+                    <strong>{{ c.user.name }}</strong>
+                    <span class="comment-date">{{ c.created_date.strftime('%d.%m.%Y %H:%M') }}</span>
+                </div>
+                <div class="comment-body">{{ c.text }}</div>
+            </div>
+            {% else %}
+            <p class="empty-state">Пока никто ничего не написал. Будь первым!</p>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}

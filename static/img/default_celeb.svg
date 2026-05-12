@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="grad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0E0E0E"/>
+      <stop offset="100%" stop-color="#2D2D2D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#grad)"/>
+  <circle cx="400" cy="380" r="140" fill="#FF4D2D" opacity="0.8"/>
+  <ellipse cx="400" cy="780" rx="240" ry="180" fill="#FF4D2D" opacity="0.8"/>
+  <text x="400" y="950" font-family="Arial Black, sans-serif" font-size="60"
+        fill="#FFD400" text-anchor="middle" letter-spacing="6">NO PHOTO</text>
+</svg>

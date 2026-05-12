@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="profile-head">
+    <img src="{{ url_for('static', filename='uploads/' + current_user.avatar) }}"
+         onerror="this.src='{{ url_for('static', filename='img/default_avatar.svg') }}'"
+         class="profile-avatar">
+    <div>
+        <div class="auth-eyebrow">// игрок с {{ current_user.created_date.strftime('%d.%m.%Y') }}</div>
+        <h1 class="profile-name">{{ current_user.name }}</h1>
+        <div class="profile-email">{{ current_user.email }}</div>
+        {% if current_user.is_admin %}
+            <span class="admin-badge">Администратор</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="section-header">
+    <span class="section-num">01</span>
+    <h2 class="section-title">Лучшие результаты</h2>
+</div>
+<div class="row g-3 best-row">
+    {% for key, stat in stats.items() %}
+    <div class="col-md-4">
+        <div class="best-tile best-tile-{{ key }}">
+            <div class="best-icon">{{ stat.icon }}</div>
+            <div class="best-name">{{ stat.name }}</div>
+            <div class="best-points">{{ stat.best }}</div>
+            <div class="best-suffix">очков</div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="section-header mt-5">
+    <span class="section-num">02</span>
+    <h2 class="section-title">История игр</h2>
+</div>
+<div class="leaderboard-card">
+    <div class="lb-head">
+        <span class="lb-rank">№</span>
+        <span class="lb-player">Режим</span>
+        <span class="lb-score">Очки</span>
+        <span class="lb-date">Дата</span>
+    </div>
+    {% for s in scores %}
+    <div class="lb-row">
+        <span class="lb-rank">{{ loop.index }}</span>
+        <span class="lb-player">{{ modes[s.mode].icon }} {{ modes[s.mode].name }}</span>
+        <span class="lb-score">{{ s.points }}</span>
+        <span class="lb-date">{{ s.played_at.strftime('%d.%m.%Y %H:%M') }}</span>
+    </div>
+    {% else %}
+    <p class="empty-state">Ты ещё не сыграл ни одной партии.
+       <a href="{{ url_for('index') }}">Начни прямо сейчас</a>!</p>
+    {% endfor %}
+</div>
+{% endblock %}

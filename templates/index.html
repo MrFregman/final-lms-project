@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero">
+    <div class="hero-bg-text">HIGHER<br>OR<br>LOWER</div>
+    <div class="row align-items-center position-relative">
+        <div class="col-lg-7">
+            <div class="hero-eyebrow">// {{ celebrities_count }} знаменитостей в базе</div>
+            <h1 class="hero-title">
+                Кто из них<br>
+                <span class="hero-accent">круче?</span>
+            </h1>
+            <p class="hero-sub">
+                Угадай, у кого больше подписчиков, состояние или вес.
+                Каждый верный ответ — плюс одно очко.
+                Каждая ошибка — игра окончена.
+            </p>
+            <div class="d-flex flex-wrap gap-2 mt-4">
+                {% if current_user.is_authenticated %}
+                    <a href="#modes" class="btn btn-primary btn-lg btn-cta">Играть →</a>
+                {% else %}
+                    <a href="{{ url_for('register') }}" class="btn btn-primary btn-lg btn-cta">Начать играть →</a>
+                    <a href="#modes" class="btn btn-outline btn-lg">Без регистрации</a>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-lg-5 d-none d-lg-block">
+            <div class="hero-card-stack">
+                <div class="hero-card hero-card-1">
+                    <div class="hero-card-tag">650M followers</div>
+                    <div class="hero-card-name">Cristiano Ronaldo</div>
+                </div>
+                <div class="hero-card hero-card-2">
+                    <div class="hero-card-tag">$240B</div>
+                    <div class="hero-card-name">Elon Musk</div>
+                </div>
+                <div class="hero-card hero-card-3">
+                    <div class="hero-card-tag">VS</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="modes" class="modes-section">
+    <div class="section-header">
+        <span class="section-num">01</span>
+        <h2 class="section-title">Выбери режим</h2>
+    </div>
+    <div class="row g-4">
+        {% for key, mode in modes.items() %}
+        <div class="col-md-4">
+            <a href="{{ url_for('play', mode=key) }}" class="mode-card mode-card-{{ key }}">
+                <div class="mode-icon">{{ mode.icon }}</div>
+                <h3 class="mode-name">{{ mode.name }}</h3>
+                <p class="mode-desc">{{ mode.description }}</p>
+                <div class="mode-arrow">→</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="rules-section">
+    <div class="section-header">
+        <span class="section-num">02</span>
+        <h2 class="section-title">Правила</h2>
+    </div>
+    <div class="row g-4">
+        <div class="col-md-4">
+            <div class="rule-block">
+                <div class="rule-num">1</div>
+                <h4>Две карточки</h4>
+                <p>Показываем тебе двух знаменитостей. У одной значение уже видно.</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="rule-block">
+                <div class="rule-num">2</div>
+                <h4>Кликни</h4>
+                <p>Клик по карточке справа — значит «у неё <strong>БОЛЬШЕ</strong>». Кнопка снизу — «<strong>МЕНЬШЕ</strong>».</p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="rule-block">
+                <div class="rule-num">3</div>
+                <h4>Не сдавайся</h4>
+                <p>Один верный ответ — плюс очко. Ошибся — игра окончена. Сколько ты сможешь набрать?</p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
